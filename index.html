@@ -55,6 +55,54 @@
     }
   }
 
+  /* --- СТИЛИ ДЛЯ СТАРТОВОГО ЭКРАНА --- */
+  .start-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    background: transparent;
+    transition: opacity 0.5s ease;
+  }
+
+  .start-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .start-btn {
+    font-size: 1.6em;
+    padding: 20px 50px;
+    font-family: inherit;
+    color: white;
+    background: linear-gradient(135deg, #ce93d8, #ab47bc);
+    border: 3px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 15px 35px rgba(171, 71, 188, 0.5);
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+    font-weight: bold;
+    animation: pulse 2s infinite;
+  }
+
+  .start-btn:hover {
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #ba68c8, #8e24aa);
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(171, 71, 188, 0.7); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(171, 71, 188, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(171, 71, 188, 0); }
+  }
+
+  /* --- ОСНОВНАЯ ОТКРЫТКА --- */
   .card {
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(10px);
@@ -67,9 +115,18 @@
     text-align: center;
     position: relative;
     z-index: 10;
-    animation: cardAppear 1.5s ease-out;
     border: 2px solid rgba(255, 255, 255, 0.8);
     margin: auto;
+    
+    /* Изначально открытка скрыта */
+    display: none; 
+    opacity: 0;
+  }
+
+  /* Класс, который запускает появление */
+  .card.show {
+    display: block;
+    animation: cardAppear 1.5s ease-out forwards;
   }
 
   @keyframes cardAppear {
@@ -238,6 +295,11 @@
     body {
       padding: 10px;
     }
+    .start-btn {
+      font-size: 1.2em;
+      padding: 15px 30px;
+      width: 90%;
+    }
     .card { 
       padding: 35px 20px; 
       border-radius: 20px;
@@ -280,7 +342,13 @@
 </head>
 <body>
 
-  <div class="card">
+  <!-- СТАРТОВЫЙ ЭКРАН С КНОПКОЙ -->
+  <div class="start-screen" id="start-screen">
+    <button class="start-btn" onclick="openCard()">Открыть поздравление 💌</button>
+  </div>
+
+  <!-- САМА ОТКРЫТКА (скрыта изначально) -->
+  <div class="card" id="greeting-card">
     <span class="flower-corner tl">🌸</span>
     <span class="flower-corner tr">🌷</span>
     <span class="flower-corner bl">💐</span>
@@ -307,6 +375,7 @@
     <button class="btn" onclick="showLove()">Нажми сюда</button>
   </div>
 
+  <!-- ВСПЛЫВАЮЩЕЕ ОКНО -->
   <div class="popup" id="popup">
     <span class="heart-big">💗</span>
     <h2>Ты — лучшая мама на свете!</h2>
@@ -316,6 +385,7 @@
 <script>
   const emojis = ['💖', '🌸', '🌷', '💐', '🌹', '💝', '✨', '🦋', '💕', '💜'];
 
+  // Фоновая анимация сердечек (запускается сразу)
   function createFloating() {
     const el = document.createElement('div');
     el.className = 'floating';
@@ -334,6 +404,23 @@
     setTimeout(createFloating, i * 150);
   }
 
+  // ФУНКЦИЯ ОТКРЫТИЯ ОТКРЫТКИ
+  function openCard() {
+    const startScreen = document.getElementById('start-screen');
+    const card = document.getElementById('greeting-card');
+    
+    // Плавно скрываем стартовый экран
+    startScreen.classList.add('hidden');
+    
+    // Показываем открытку
+    card.classList.add('show');
+
+    // Небольшой салют при открытии открытки
+    setTimeout(createFirework, 300);
+    setTimeout(createFirework, 600);
+  }
+
+  // --- САЛЮТ ---
   function createFirework() {
     const colors = ['#ff6b9d', '#b39ddb', '#ffeb3b', '#4dd0e1', '#fff', '#f48fb1', '#ce93d8'];
     const x = window.innerWidth / 2; 
@@ -363,6 +450,7 @@
     }
   }
 
+  // Функция кнопки ВНУТРИ открытки
   function showLove() {
     const popup = document.getElementById('popup');
     popup.classList.add('show');
